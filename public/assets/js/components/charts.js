@@ -14,7 +14,7 @@ import { formatCompactCurrency } from '../core/format.js';
 
 /** Gráficos ativos na tela, para redesenhar na troca de tema. */
 const activeCharts = new Set();
-let themeObserver = null;
+let isSetupDone = false;
 
 /** A biblioteca Chart.js foi carregada? */
 function isChartLibraryAvailable() {
@@ -37,11 +37,20 @@ function themeColors() {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Observa a troca de tema (atributo data-bs-theme) e redesenha os gráficos. */
-function ensureThemeObserver() {
-    if (themeObserver) return;
-    themeObserver = new MutationObserver(() => {
-        activeCharts.forEach((managed) => managed.redraw());
+/**
+ * Configuração executada uma única vez, no primeiro gráfico:
+ *  - fonte padrão do Chart.js igual à da aplicação;
+ *  - observador da troca de tema (atributo data-bs-theme), que redesenha os gráficos.
+ */
+function ensureSetup() {
+    if (isSetupDone) return;
+    isSetupDone = true;
+
+    window.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+    const themeObserver = new MutationObserver(() => {
+        // Cópia da lista: um gráfico que falhar é removido durante a iteração.
+        [...activeCharts].forEach((managed) => managed.redrawSafely());
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
 }
@@ -67,21 +76,31 @@ function createManagedChart(container, buildConfig, ariaLabel) {
         return { destroy() {} };
     }
 
-    ensureThemeObserver();
+    ensureSetup();
     container.innerHTML = '<div class="chart-area"><canvas role="img"></canvas></div>';
     const canvas = container.querySelector('canvas');
     canvas.setAttribute('aria-label', ariaLabel);
-
-    const Chart = window.Chart;
-    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
     let chart = null;
     const managed = {
         redraw() {
             chart?.destroy();
+            chart = null;
             const config = buildConfig(themeColors());
             if (prefersReducedMotion()) config.options = { ...config.options, animation: false };
-            chart = new Chart(canvas, config);
+            chart = new window.Chart(canvas, config);
+        },
+        /** Desenha; em caso de falha, remove o gráfico e mostra a mensagem no lugar. */
+        redrawSafely() {
+            try {
+                managed.redraw();
+                return true;
+            } catch (error) {
+                console.error('Erro ao desenhar gráfico:', error);
+                managed.destroy();
+                renderUnavailable(container);
+                return false;
+            }
         },
         destroy() {
             chart?.destroy();
@@ -90,14 +109,7 @@ function createManagedChart(container, buildConfig, ariaLabel) {
         },
     };
 
-    try {
-        managed.redraw();
-    } catch (error) {
-        console.error('Erro ao desenhar gráfico:', error);
-        managed.destroy();
-        renderUnavailable(container);
-        return { destroy() {} };
-    }
+    if (!managed.redrawSafely()) return { destroy() {} };
 
     activeCharts.add(managed);
     return { destroy: () => managed.destroy() };

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard — Testes</title>
+    <link rel="stylesheet" href="tests.css">
+</head>
+<body>
+    <h1>Testes do Dashboard</h1>
+    <p>Blocos, período, gráficos, temas, estados e casos de borda. <a href="index.html">← Voltar</a></p>
+    <div class="widths">Largura:
+        <a href="?w=1280">Desktop (1280)</a>
+        <a href="?w=834">Tablet (834)</a>
+        <a href="?w=390">Celular (390)</a>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div class="layout">
+        <iframe id="app" class="frame" height="900" title="Aplicação em teste"></iframe>
+        <ul id="results"></ul>
+    </div>
+
+<script type="module">
+import { createReport, loadApp, importInApp, preserveUserTheme, setStoredTheme, requestedWidth, wait, waitFor } from './helpers.js';
+
+const width = requestedWidth(1280);
+const iframe = document.getElementById('app');
+iframe.width = width;
+const report = createReport(`Dashboard (${width}px)`);
+const restoreTheme = preserveUserTheme();
+
+// ---------- Utilidades locais ----------
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const monthLabel = (date) => capitalize(new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(date));
+const shortMonth = (date) => `${new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(date).replace('.', '')}/${String(date.getFullYear()).slice(2)}`;
+const monthDate = (offset) => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth() + offset, 1, 12); };
+
+let w, d, errors;
+const region = () => d.querySelector('[data-region="dashboard-data"]');
+const isLoaded = () => region() && !region().hasAttribute('aria-busy') && !region().querySelector('.skeleton');
+const waitLoaded = async () => { await waitFor(isLoaded); await wait(150); };
+const label = () => d.querySelector('.period-selector__label').textContent.trim();
+const click = (action) => d.querySelector(`[data-action="${action}"]`).click();
+const barChart = () => { const canvas = d.querySelector('[data-chart="evolution"] canvas'); return canvas && w.Chart.getChart(canvas); };
+const cardValues = () => [...d.querySelectorAll('.stat-card__value')].map((e) => e.textContent.trim().replace(/ /g, ' '));
+
+try {
+    setStoredTheme('light');
+    ({ w, d, errors } = await loadApp(iframe));
+    await waitFor(() => w.Chart);
+
+    // ---------- Carregamento e blocos ----------
+    report.check('estado de carregamento (skeleton) exibido', !!region().querySelector('.skeleton') || region().hasAttribute('aria-busy'));
+    report.check('dados carregados', await waitFor(isLoaded));
+
+    const notice = d.querySelector('.demo-notice--warning');
+    report.check('aviso de valores fictícios visível', notice && notice.offsetParent !== null && /fictícios/.test(notice.textContent));
+
+    const cards = [...d.querySelectorAll('.stat-card')];
+    report.check('4 indicadores', cards.length === 4);
+    report.check('saldo atual sem cálculo ("—" e regra pendente)', cardValues()[0] === '—' && /pendente/i.test(cards[0].textContent));
+    report.check('receitas, despesas e resultado em R$', cardValues().slice(1).every((v) => /^-?R\$ ?[\d.]+,\d{2}$/.test(v)), cardValues().join(' | '));
+    report.check('variação exibida em receitas e despesas', !!cards[1].querySelector('.trend') && !!cards[2].querySelector('.trend'));
+
+    const trendsMatchMeaning = cards.slice(1, 3).every((card, index) => {
+        const trend = card.querySelector('.trend');
+        if (trend.classList.contains('trend--neutral')) return true;
+        const increased = !!trend.querySelector('.bi-arrow-up-short');
+        const higherIsBetter = index === 0; // receitas
+        return trend.classList.contains(increased === higherIsBetter ? 'trend--good' : 'trend--bad');
+    });
+    report.check('cores da variação seguem o significado (despesa ↑ = desfavorável)', trendsMatchMeaning);
+
+    report.check('período padrão = mês atual', label() === monthLabel(monthDate(0)), label());
+    const todayButton = d.querySelector('[data-action="current-month"]');
+    report.check('"Este mês" oculto no mês atual', todayButton.offsetParent === null);
+
+    let chart = barChart();
+    report.check('gráfico de barras: 6 meses terminando no mês atual',
+        chart && chart.data.labels.length === 6 && chart.data.labels[5] === shortMonth(monthDate(0)), chart?.data.labels.join(', '));
+    const table = d.querySelector('[data-chart="evolution"] + table.visually-hidden');
+    report.check('tabela acessível com os valores do gráfico de barras (6 linhas)', table && table.querySelectorAll('tbody tr').length === 6);
+    const doughnut = d.querySelector('[data-chart="categories"] canvas');
+    report.check('gráfico de categorias desenhado', doughnut && w.Chart.getChart(doughnut)?.data.labels.length > 0);
+    report.check('legenda de categorias com valores', d.querySelectorAll('.chart-legend__item').length > 0);
+    const items = d.querySelectorAll('.transaction');
+    report.check('até 5 últimas movimentações', items.length > 0 && items.length <= 5, items.length);
+    report.check('"Ver todas" aponta para Movimentações', d.querySelector('.gf-card__link')?.getAttribute('href') === '#/movimentacoes');
+
+    // ---------- Navegação de período ----------
+    click('previous-month');
+    report.check('skeleton ao trocar de período', !!region().querySelector('.skeleton'));
+    await waitLoaded();
+    report.check('rótulo mostra o mês anterior', label() === monthLabel(monthDate(-1)), label());
+    report.check('gráfico acompanha o mês selecionado', barChart()?.data.labels[5] === shortMonth(monthDate(-1)), barChart()?.data.labels[5]);
+    report.check('"Este mês" visível fora do mês atual', todayButton.offsetParent !== null);
+    const previousMonthNumber = String(monthDate(-1).getMonth() + 1).padStart(2, '0');
+    report.check('últimas movimentações dentro do período',
+        [...d.querySelectorAll('.transaction__meta')].every((e) => e.textContent.trim().slice(3, 5) === previousMonthNumber));
+
+    click('current-month');
+    await waitLoaded();
+    report.check('"Este mês" volta ao mês atual', barChart()?.data.labels[5] === shortMonth(monthDate(0)) && todayButton.offsetParent === null);
+    report.check('foco preservado após "Este mês"', d.activeElement?.dataset.action === 'next-month');
+
+    click('previous-month'); click('previous-month'); click('previous-month');
+    await waitLoaded(); await wait(700);
+    report.check('cliques rápidos: exibe o último período pedido', barChart()?.data.labels[5] === shortMonth(monthDate(-3)), barChart()?.data.labels[5]);
+    click('current-month'); await waitLoaded();
+
+    // ---------- Virada de ano ----------
+    const monthsBackToJanuary = new Date().getMonth();
+    for (let i = 0; i < monthsBackToJanuary; i++) click('previous-month');
+    await waitLoaded(); await wait(700);
+    const januaryTrend = d.querySelectorAll('.stat-card')[1].querySelector('.trend').textContent.replace(/\s+/g, ' ');
+    report.check('janeiro compara com "dezembro de <ano anterior>"',
+        label().startsWith('Janeiro') && (januaryTrend.includes(`dezembro de ${new Date().getFullYear() - 1}`) || januaryTrend.includes('Sem base')), januaryTrend.trim());
+    click('current-month'); await waitLoaded();
+
+    // ---------- Estado vazio ----------
+    for (let i = 0; i < 14; i++) click('previous-month');
+    await waitLoaded(); await wait(700);
+    const emptyText = region().textContent;
+    report.check('vazio: lista sem movimentações', /Nenhuma movimentação neste período/.test(emptyText));
+    report.check('vazio: categorias sem despesas', /Nenhuma despesa no período/.test(emptyText));
+    report.check('vazio: gráfico de 6 meses sem dados', /Sem movimentações nos últimos 6 meses/.test(emptyText));
+    report.check('vazio: indicadores em R$ 0,00', cardValues().slice(1).every((v) => /R\$ ?0,00/.test(v)));
+    report.check('vazio: variação "sem base de comparação"', /Sem base de comparação/.test(emptyText));
+    click('current-month'); await waitLoaded();
+
+    // ---------- Estado de erro ----------
+    const mock = await importInApp(w, 'assets/js/services/mock/dashboard-mock.js');
+    mock.mockSettings.forceError = true;
+    click('previous-month');
+    await waitFor(() => /Não foi possível carregar o Dashboard/.test(region().textContent));
+    report.check('erro: mensagem exibida', /Não foi possível carregar o Dashboard/.test(region().textContent));
+    report.check('erro: seletor de período continua disponível', !!d.querySelector('[data-action="next-month"]'));
+    click('retry');
+    report.check('erro: "Tentar novamente" recarrega', await waitFor(() => isLoaded() && barChart()));
+    click('current-month'); await waitLoaded();
+
+    // ---------- Tema ----------
+    const lightColor = barChart().data.datasets[0].backgroundColor;
+    d.getElementById('theme-toggle').click();
+    await wait(300);
+    const darkColor = barChart().data.datasets[0].backgroundColor;
+    report.check('tema: gráficos usam as cores do novo tema', lightColor !== darkColor, `${lightColor} → ${darkColor}`);
+    report.check('tema: textos do gráfico seguem o tema',
+        barChart().options.scales.x.ticks.color === w.getComputedStyle(d.documentElement).getPropertyValue('--gf-text-muted').trim());
+
+    click('previous-month');
+    d.getElementById('theme-toggle').click(); // troca durante o carregamento (volta ao claro)
+    await waitLoaded(); await wait(300);
+    report.check('tema trocado durante o carregamento: gráfico nasce no tema certo', barChart().data.datasets[0].backgroundColor === lightColor);
+
+    w.location.hash = '#/contas'; await wait(250);
+    d.getElementById('theme-toggle').click(); // escuro, fora do Dashboard
+    w.location.hash = '#/dashboard'; await waitLoaded(); await wait(300);
+    report.check('tema trocado em outra página: gráfico correto ao voltar', barChart().data.datasets[0].backgroundColor === darkColor);
+    d.getElementById('theme-toggle').click(); await wait(200);
+
+    // ---------- Sem Chart.js ----------
+    const chartLibrary = w.Chart;
+    w.Chart = undefined;
+    click('previous-month');
+    await waitLoaded();
+    const unavailable = [...region().querySelectorAll('.empty-state__title')].filter((e) => e.textContent === 'Gráfico indisponível').length;
+    report.check('sem Chart.js: mensagem nos 2 espaços de gráfico', unavailable === 2, unavailable);
+    report.check('sem Chart.js: indicadores, legenda e lista continuam',
+        d.querySelectorAll('.stat-card__value').length === 4 && d.querySelectorAll('.chart-legend__item').length > 0 && d.querySelectorAll('.transaction').length > 0);
+    w.Chart = chartLibrary;
+    click('current-month'); await waitLoaded();
+
+    // ---------- Ciclo de vida ----------
+    for (let i = 0; i < 5; i++) {
+        w.location.hash = '#/contas'; await wait(150);
+        w.location.hash = '#/dashboard'; await waitLoaded();
+    }
+    report.check('após 5 idas e voltas: apenas 2 gráficos existem', Object.keys(w.Chart.instances).length === 2, Object.keys(w.Chart.instances).length);
+    click('previous-month'); await waitLoaded(); await wait(500);
+    report.check('após 5 idas e voltas: um clique avança exatamente 1 mês', label() === monthLabel(monthDate(-1)), label());
+    w.location.hash = '#/contas'; await wait(300);
+    report.check('ao sair do Dashboard: gráficos destruídos', Object.keys(w.Chart.instances).length === 0);
+    w.location.hash = '#/dashboard'; await waitLoaded();
+
+    // ---------- Responsividade ----------
+    report.check(`sem rolagem horizontal (${width}px)`, d.documentElement.scrollWidth <= width, `scrollWidth=${d.documentElement.scrollWidth}`);
+    if (width >= 768) {
+        iframe.width = 390;
+        await wait(1200);
+        const canvasWidth = Math.round(d.querySelector('[data-chart="evolution"] canvas').getBoundingClientRect().width);
+        report.check('redimensionar para 390px: gráfico acompanha', canvasWidth > 0 && canvasWidth <= 390, `canvas=${canvasWidth}px`);
+        report.check('redimensionar para 390px: sem rolagem horizontal', d.documentElement.scrollWidth <= 390, `scrollWidth=${d.documentElement.scrollWidth}`);
+        iframe.width = width;
+        await wait(800);
+    }
+
+    // ---------- Segurança e erros ----------
+    report.check('nenhum <script> dentro da área de conteúdo', d.querySelectorAll('#app-content script').length === 0);
+    report.check('nenhum erro de JavaScript não tratado', errors.length === 0, errors.join(' | '));
+    report.info('Confira também o console do navegador (F12): o único erro esperado é "Falha simulada ao carregar o Dashboard".');
+} catch (error) {
+    report.error(error);
+} finally {
+    restoreTheme();
+    report.finish();
+}
+</script>
+</body>
+</html>

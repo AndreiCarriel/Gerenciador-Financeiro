@@ -85,7 +85,10 @@ const monthCache = new Map();
 
 /** Movimentações fictícias de um mês ("AAAA-MM"), com valores em centavos. */
 function movementsOfMonth(yearMonth) {
-    if (monthCache.has(yearMonth)) return monthCache.get(yearMonth);
+    // A chave inclui a data de hoje: os dados do mês atual dependem do dia
+    // (sem lançamentos futuros) e a janela de 12 meses acompanha a virada do mês.
+    const cacheKey = `${yearMonth}|${todayIso()}`;
+    if (monthCache.has(cacheKey)) return monthCache.get(cacheKey);
 
     const current = currentYearMonth();
     const hasData = yearMonth <= current && yearMonth > shiftYearMonth(current, -MONTHS_WITH_DATA);
@@ -124,7 +127,7 @@ function movementsOfMonth(yearMonth) {
         }
     }
 
-    monthCache.set(yearMonth, movements);
+    monthCache.set(cacheKey, movements);
     return movements;
 }
 

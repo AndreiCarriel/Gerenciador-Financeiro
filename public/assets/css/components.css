@@ -353,8 +353,9 @@
 }
 
 /* Gráfico principal mais alto quando divide a linha com o cartão de categorias
-   (≥ 1200px), evitando espaço vazio no cartão. O Chart.js exige altura definida
-   no contêiner; por isso a altura é fixa, e não calculada pelo flexbox. */
+   (≥ 1200px), reduzindo o espaço vazio no cartão. Altura fixa escolhida por
+   simplicidade e previsibilidade: o cartão vizinho tem altura variável
+   (depende da quantidade de categorias), então pode sobrar um pequeno espaço. */
 @media (min-width: 1200px) {
     .chart-container--tall .chart-area {
         height: 380px;

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Layout — Testes</title>
+    <link rel="stylesheet" href="tests.css">
+</head>
+<body>
+    <h1>Testes do layout geral</h1>
+    <p>Menu, tema, navegação e responsividade. <a href="index.html">← Voltar</a></p>
+    <div class="widths">Largura:
+        <a href="?w=1280">Desktop (1280)</a>
+        <a href="?w=834">Tablet (834)</a>
+        <a href="?w=390">Celular (390)</a>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div class="layout">
+        <iframe id="app" class="frame" height="800" title="Aplicação em teste"></iframe>
+        <ul id="results"></ul>
+    </div>
+
+<script type="module">
+import { createReport, loadApp, preserveUserTheme, setStoredTheme, getStoredTheme, requestedWidth, wait, waitFor } from './helpers.js';
+
+const width = requestedWidth(390);
+const iframe = document.getElementById('app');
+iframe.width = width;
+const report = createReport(`Layout (${width}px)`);
+const restoreTheme = preserveUserTheme();
+const ROUTES = ['/dashboard', '/contas', '/movimentacoes', '/cartoes', '/categorias', '/orcamentos',
+    '/investimentos', '/planejamento', '/relatorios', '/configuracoes', '/rota-inexistente'];
+
+try {
+    // ---------- Tema ----------
+    setStoredTheme(null);
+    let { w, d, errors } = await loadApp(iframe);
+    const initial = d.documentElement.dataset.bsTheme;
+    report.check('tema inicial definido', initial === 'light' || initial === 'dark', initial);
+
+    d.getElementById('theme-toggle').click();
+    const toggled = d.documentElement.dataset.bsTheme;
+    report.check('botão alterna o tema', toggled !== initial, `${initial} → ${toggled}`);
+    report.check('preferência gravada', getStoredTheme() === toggled);
+    report.check('rótulo acessível do botão atualizado',
+        /Ativar tema (claro|escuro)/.test(d.getElementById('theme-toggle').getAttribute('aria-label')));
+
+    ({ w, d, errors } = await loadApp(iframe));
+    report.check('tema preservado após recarregar', d.documentElement.dataset.bsTheme === toggled);
+
+    // ---------- Menu conforme a largura ----------
+    const sidebar = d.getElementById('app-sidebar');
+    const menuButton = d.querySelector('[data-bs-toggle="offcanvas"]');
+
+    if (width < 768) {
+        report.check('celular: botão de menu visível', menuButton.offsetParent !== null);
+        report.check('celular: menu recolhido inicialmente', w.getComputedStyle(sidebar).visibility === 'hidden');
+        menuButton.click();
+        await waitFor(() => sidebar.classList.contains('show'));
+        report.check('celular: menu abre pelo botão', w.getComputedStyle(sidebar).visibility === 'visible');
+        sidebar.querySelector('[data-path="/categorias"]').click();
+        await waitFor(() => !sidebar.classList.contains('show'));
+        report.check('celular: menu fecha após navegar', !sidebar.classList.contains('show'));
+    } else {
+        report.check('tablet/desktop: botão de menu oculto', menuButton.offsetParent === null);
+        report.check('tablet/desktop: menu fixo visível', w.getComputedStyle(sidebar).position === 'fixed' && sidebar.getBoundingClientRect().width > 0);
+        const labelVisible = sidebar.querySelector('.nav-link-item__label').offsetParent !== null;
+        if (width < 992) report.check('tablet: menu compacto (somente ícones)', !labelVisible && Math.round(sidebar.getBoundingClientRect().width) === 76, `${Math.round(sidebar.getBoundingClientRect().width)}px`);
+        else report.check('desktop: menu expandido com nomes', labelVisible && Math.round(sidebar.getBoundingClientRect().width) === 260, `${Math.round(sidebar.getBoundingClientRect().width)}px`);
+        sidebar.querySelector('[data-path="/categorias"]').click();
+    }
+
+    // ---------- Navegação ----------
+    // O roteador renderiza de forma assíncrona: aguarda o título, não apenas a URL.
+    await waitFor(() => d.getElementById('page-title').textContent === 'Categorias');
+    report.check('link do menu navega', w.location.hash === '#/categorias', w.location.hash);
+    report.check('título do cabeçalho atualizado', d.getElementById('page-title').textContent === 'Categorias');
+    report.check('item ativo marcado', d.querySelector('.nav-link-item.is-active')?.dataset.path === '/categorias');
+
+    w.history.back();
+    await waitFor(() => d.getElementById('page-title').textContent === 'Dashboard');
+    report.check('botão voltar do navegador funciona', d.getElementById('page-title').textContent === 'Dashboard');
+
+    // ---------- Todas as rotas ----------
+    for (const route of ROUTES) {
+        w.location.hash = `#${route}`;
+        await wait(350);
+        const scrollWidth = d.documentElement.scrollWidth;
+        report.check(`${route}: sem rolagem horizontal`, scrollWidth <= width, `scrollWidth=${scrollWidth}`);
+    }
+    report.check('rota inexistente mostra "Página não encontrada"', d.getElementById('page-title').textContent === 'Página não encontrada');
+
+    report.check('nenhum erro de JavaScript não tratado', errors.length === 0, errors.join(' | '));
+} catch (error) {
+    report.error(error);
+} finally {
+    restoreTheme();
+    report.finish();
+}
+</script>
+</body>
+</html>

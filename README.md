@@ -2,8 +2,8 @@
 
 Plataforma web de gerenciamento financeiro pessoal.
 
-> **Situação atual:** somente a estrutura visual (shell) do Front-end está implementada.
-> Ainda não há Back-end, banco de dados, autenticação nem regras financeiras.
+> **Situação atual:** estrutura visual (shell) do Front-end e Dashboard com dados fictícios.
+> Ainda não há Back-end, banco de dados, autenticação nem regras financeiras definitivas.
 
 ## Tecnologias
 
@@ -60,7 +60,36 @@ public/                         ← única pasta que será exposta pelo servidor
             ├── dashboard.js            ← Dashboard
             ├── module-placeholder.js   ← tela genérica dos módulos em preparação
             └── not-found.js            ← rota inexistente
+
+tests/
+├── unit/                       ← testes de lógica (Node, sem dependências)
+│   ├── run.mjs                 ← executa todos os testes
+│   ├── harness.mjs             ← mini executor de testes
+│   ├── structure.test.mjs      ← menu, ícones, componentes, telas
+│   └── dashboard.test.mjs      ← períodos, formatação, contrato dos dados, variação
+└── browser/                    ← testes no navegador (aplicação real em iframe)
+    ├── index.html              ← lista das suítes
+    ├── layout.html             ← menu, tema, navegação, responsividade
+    ├── dashboard.html          ← Dashboard completo e casos de borda
+    ├── helpers.js              ← utilidades compartilhadas
+    └── tests.css               ← estilo das páginas de teste
 ```
+
+## Testes
+
+**Lógica (Node):** na raiz do projeto, execute
+
+```
+node tests/unit/run.mjs
+```
+
+O teste de ícones consulta a CDN; sem internet, ele é ignorado (os demais rodam).
+
+**Navegador:** com o Apache do XAMPP ligado, acesse
+<http://localhost/Projeto06/GerenciadorFinanceiro/tests/browser/> e abra cada suíte nas
+três larguras (desktop, tablet e celular). O resultado aparece na própria página; sua
+preferência de tema é restaurada ao final. A pasta `tests/` não deve ser publicada em produção
+(somente `public/` é exposta).
 
 ## Convenções
 

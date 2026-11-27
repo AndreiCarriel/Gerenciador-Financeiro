@@ -159,10 +159,30 @@ function summaryHtml(resumo, yearMonth) {
         </div>`;
 }
 
+/**
+ * Tabela com os mesmos valores do gráfico de barras, visível apenas para
+ * leitores de tela (o gráfico em canvas não expõe os valores).
+ */
+function evolutionTableHtml(evolution) {
+    const rows = evolution.map((m) => `
+        <tr>
+            <th scope="row">${escapeHtml(formatMonthYear(m.mes))}</th>
+            <td>${escapeHtml(formatCurrency(m.receitas))}</td>
+            <td>${escapeHtml(formatCurrency(m.despesas))}</td>
+        </tr>`).join('');
+
+    return `
+        <table class="visually-hidden">
+            <caption>Receitas e despesas por mês</caption>
+            <thead><tr><th scope="col">Mês</th><th scope="col">Receitas</th><th scope="col">Despesas</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table>`;
+}
+
 function evolutionBodyHtml(evolution) {
     const hasData = evolution.some((m) => decimalSign(m.receitas) !== 0 || decimalSign(m.despesas) !== 0);
     return hasData
-        ? '<div data-chart="evolution" class="chart-container--tall"></div>'
+        ? `<div data-chart="evolution" class="chart-container--tall"></div>${evolutionTableHtml(evolution)}`
         : emptyState({
             icon: 'bi-bar-chart-line',
             title: 'Sem movimentações nos últimos 6 meses',
@@ -345,12 +365,20 @@ export function mount({ container }) {
         if (button && container.contains(button)) actions[button.dataset.action]?.();
     }
 
+    // Se a aba ficou aberta e o mês virou, ao voltar o botão "Este mês" passa a
+    // refletir o novo mês atual (o mês exibido não muda sem ação do usuário).
+    function handleVisibilityChange() {
+        if (document.visibilityState === 'visible') updatePeriodSelector();
+    }
+
     container.addEventListener('click', handleClick);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     load();
 
     return () => {
         state.active = false;
         destroyCharts();
         container.removeEventListener('click', handleClick);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
 }
