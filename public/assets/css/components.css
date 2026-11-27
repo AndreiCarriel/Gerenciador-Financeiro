@@ -1,0 +1,242 @@
+/* ==========================================================================
+   components.css — Componentes visuais reutilizáveis
+   --------------------------------------------------------------------------
+   Cada bloco corresponde a um componente gerado em assets/js/components/ui.js
+   (ou presente no shell do index.html). Nomenclatura no estilo BEM:
+   .bloco, .bloco__elemento, .bloco--variacao
+   ========================================================================== */
+
+/* ---------- Botão somente ícone (menu, tema, fechar) ---------- */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius-sm);
+    background: var(--gf-surface);
+    color: var(--gf-text);
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: background-color var(--gf-transition), border-color var(--gf-transition);
+}
+
+.btn-icon:hover {
+    background: var(--gf-surface-muted);
+    border-color: var(--gf-primary);
+}
+
+.btn-icon:focus-visible {
+    outline: 2px solid var(--gf-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Área do usuário no cabeçalho ---------- */
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-2);
+    padding-left: var(--gf-space-3);
+    border-left: 1px solid var(--gf-border);
+}
+
+.user-area__avatar {
+    display: inline-flex;
+    color: var(--gf-text-muted);
+    font-size: 1.9rem;
+    line-height: 1;
+}
+
+.user-area__info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.user-area__name {
+    font-size: var(--gf-font-size-sm);
+    font-weight: 600;
+}
+
+.user-area__role {
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-xs);
+}
+
+/* Celular: mantém apenas o avatar para economizar espaço no cabeçalho */
+@media (max-width: 575.98px) {
+    .user-area__info {
+        display: none;
+    }
+}
+
+/* ---------- Cabeçalho de página (título da seção + descrição + ações) ---------- */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--gf-space-3);
+    margin-bottom: var(--gf-space-5);
+}
+
+.page-header__title {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-2);
+    margin: 0 0 var(--gf-space-1);
+    font-size: var(--gf-font-size-xl);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.page-header__title .bi {
+    color: var(--gf-primary);
+    font-size: 0.85em;
+}
+
+.page-header__description {
+    margin: 0;
+    color: var(--gf-text-muted);
+}
+
+/* ---------- Cartão / painel de conteúdo ---------- */
+.gf-card {
+    height: 100%;
+    padding: var(--gf-space-5);
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius-lg);
+    background: var(--gf-surface);
+    box-shadow: var(--gf-shadow-sm);
+}
+
+.gf-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gf-space-2);
+    margin-bottom: var(--gf-space-4);
+}
+
+.gf-card__title {
+    margin: 0;
+    font-size: var(--gf-font-size-md);
+    font-weight: 600;
+}
+
+/* ---------- Indicador numérico (usado no Dashboard) ---------- */
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gf-space-2);
+}
+
+.stat-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-card__label {
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-sm);
+    font-weight: 500;
+}
+
+.stat-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--gf-radius-sm);
+    background: var(--gf-primary-soft);
+    color: var(--gf-primary);
+    font-size: 1.15rem;
+}
+
+.stat-card__icon--income  { color: var(--gf-income); }
+.stat-card__icon--expense { color: var(--gf-expense); background: color-mix(in srgb, var(--gf-expense) 12%, transparent); }
+.stat-card__icon--warning { color: var(--gf-warning); background: color-mix(in srgb, var(--gf-warning) 12%, transparent); }
+
+.stat-card__value {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.stat-card__hint {
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-xs);
+}
+
+/* ---------- Estado vazio / módulo em construção ---------- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gf-space-2);
+    min-height: 220px;
+    padding: var(--gf-space-5);
+    text-align: center;
+}
+
+.empty-state__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--gf-space-2);
+    border-radius: 50%;
+    background: var(--gf-primary-soft);
+    color: var(--gf-primary);
+    font-size: 1.75rem;
+}
+
+.empty-state__title {
+    margin: 0;
+    font-size: var(--gf-font-size-md);
+    font-weight: 600;
+}
+
+.empty-state__text {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-sm);
+}
+
+/* ---------- Aviso de conteúdo demonstrativo ---------- */
+.demo-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gf-space-3);
+    margin-bottom: var(--gf-space-5);
+    padding: var(--gf-space-3) var(--gf-space-4);
+    border: 1px dashed var(--gf-border);
+    border-radius: var(--gf-radius-md);
+    background: var(--gf-surface-muted);
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-sm);
+}
+
+.demo-notice .bi {
+    color: var(--gf-info);
+    font-size: 1.1rem;
+}
+
+.badge-demo {
+    padding: 0.25em 0.6em;
+    border-radius: 999px;
+    background: var(--gf-primary-soft);
+    color: var(--gf-primary);
+    font-size: var(--gf-font-size-xs);
+    font-weight: 600;
+}

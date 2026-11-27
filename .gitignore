@@ -1,0 +1,64 @@
+# =====================================================================
+# Gerenciador Financeiro — arquivos que NÃO devem ir para o Git
+# =====================================================================
+
+# ---------- Credenciais e configuração local ----------
+# O .env guarda senhas do banco, chaves etc. Versionamos só o modelo .env.example
+.env
+.env.*
+!.env.example
+config/*.local.php
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ---------- Dependências (reinstaláveis) ----------
+/vendor/
+node_modules/
+
+# ---------- Banco de dados: dumps e backups ----------
+# Backups podem conter dados financeiros reais. A estrutura do banco
+# será versionada em database/migrations, nunca por dump com dados.
+*.sql.gz
+*.sql.zip
+*.dump
+/backups/
+/database/dumps/
+
+# ---------- Arquivos gerados pela aplicação ----------
+/storage/logs/*
+/storage/cache/*
+/storage/sessions/*
+/storage/uploads/*
+!/storage/**/.gitkeep
+*.log
+
+# ---------- Testes e ferramentas ----------
+/coverage/
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+
+# ---------- Backups e temporários de editores ----------
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.swp
+*~
+
+# ---------- Sistema operacional ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ---------- IDEs e ferramentas locais ----------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.claude/settings.local.json

@@ -1,0 +1,344 @@
+/* ==========================================================================
+   layout.css — Estrutura geral da aplicação (shell)
+   --------------------------------------------------------------------------
+   Menu lateral + cabeçalho + área principal, e o comportamento responsivo:
+
+     Celular  (< 768px)      → menu recolhido (offcanvas), aberto por botão
+     Tablet   (768–991px)    → menu compacto, somente ícones
+     Desktop  (≥ 992px)      → menu lateral expandido e fixo
+
+   Os pontos de quebra seguem os do Bootstrap (md = 768px, lg = 992px).
+   ========================================================================== */
+
+/* ---------- Base ---------- */
+body {
+    min-height: 100vh;
+    background-color: var(--gf-bg);
+    color: var(--gf-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Link de acessibilidade: visível apenas ao receber foco pelo teclado */
+.skip-link {
+    position: absolute;
+    top: var(--gf-space-2);
+    left: var(--gf-space-2);
+    z-index: 2000;
+    padding: var(--gf-space-2) var(--gf-space-4);
+    border-radius: var(--gf-radius-sm);
+    background: var(--gf-primary);
+    color: var(--gf-primary-contrast);
+    transform: translateY(-200%);
+    transition: transform var(--gf-transition);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.app-shell {
+    min-height: 100vh;
+}
+
+/* ---------- Menu lateral ---------- */
+/* Largura do menu recolhido no celular (limitada a 100% da tela pelo Bootstrap) */
+.app-sidebar {
+    --bs-offcanvas-width: 300px;
+}
+
+.app-sidebar__inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0; /* impede que o conteúdo alargue o menu compacto */
+    min-height: 0;
+    background-color: var(--gf-sidebar-bg);
+    border-right: 1px solid var(--gf-border);
+}
+
+.app-sidebar__brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gf-space-2);
+    height: var(--gf-header-height);
+    flex-shrink: 0;
+    padding: 0 var(--gf-space-4);
+    border-bottom: 1px solid var(--gf-border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-3);
+    min-width: 0;
+    color: var(--gf-text);
+    text-decoration: none;
+}
+
+.brand__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--gf-radius-sm);
+    background: var(--gf-primary);
+    color: var(--gf-primary-contrast);
+    font-size: 1.1rem;
+}
+
+.brand__name {
+    font-size: var(--gf-font-size-md);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.brand__name strong {
+    color: var(--gf-primary);
+    font-weight: 700;
+}
+
+.app-sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: var(--gf-space-4);
+    padding: var(--gf-space-4) var(--gf-space-3);
+    overflow-y: auto;
+}
+
+.nav-section__title {
+    display: block;
+    padding: 0 var(--gf-space-3);
+    margin-bottom: var(--gf-space-2);
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Seção final (Configurações) é empurrada para o rodapé do menu */
+.nav-section--bottom {
+    margin-top: auto;
+    padding-top: var(--gf-space-3);
+    border-top: 1px solid var(--gf-border);
+}
+
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-link-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-3);
+    padding: var(--gf-space-2) var(--gf-space-3);
+    border-radius: var(--gf-radius-sm);
+    color: var(--gf-sidebar-link);
+    font-size: var(--gf-font-size-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--gf-transition), color var(--gf-transition);
+}
+
+.nav-link-item .bi {
+    flex-shrink: 0;
+    width: 1.25rem;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.nav-link-item__label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-link-item:hover {
+    background-color: var(--gf-sidebar-link-hover-bg);
+    color: var(--gf-text);
+}
+
+.nav-link-item:focus-visible {
+    outline: 2px solid var(--gf-primary);
+    outline-offset: 2px;
+}
+
+/* Item ativo: fundo suave + indicador à esquerda */
+.nav-link-item.is-active {
+    background-color: var(--gf-primary-soft);
+    color: var(--gf-primary);
+    font-weight: 600;
+}
+
+.nav-link-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--gf-space-3));
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--gf-primary);
+}
+
+/* ---------- Área principal ---------- */
+.app-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-width: 0;
+}
+
+/* ---------- Cabeçalho superior ---------- */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gf-space-4);
+    height: var(--gf-header-height);
+    padding: 0 var(--gf-space-4);
+    background-color: var(--gf-surface);
+    border-bottom: 1px solid var(--gf-border);
+}
+
+.app-header__start,
+.app-header__end {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-3);
+    min-width: 0;
+}
+
+.app-header__title {
+    margin: 0;
+    font-size: var(--gf-font-size-lg);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Conteúdo ---------- */
+.app-content {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--gf-space-5) var(--gf-space-4);
+}
+
+.app-content:focus {
+    outline: none;
+}
+
+.noscript-warning {
+    padding: var(--gf-space-4);
+    background: var(--gf-warning);
+    color: #fff;
+    text-align: center;
+}
+
+/* ==========================================================================
+   Responsividade
+   ========================================================================== */
+
+/* Tablet e desktop: menu fixo à esquerda */
+@media (min-width: 768px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1030;
+        display: flex;
+        width: var(--gf-sidebar-width-compact);
+    }
+
+    .app-main {
+        margin-left: var(--gf-sidebar-width-compact);
+    }
+
+    .app-header,
+    .app-content {
+        padding-left: var(--gf-space-5);
+        padding-right: var(--gf-space-5);
+    }
+}
+
+/* Tablet: menu compacto (somente ícones; nome aparece no tooltip nativo) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .app-sidebar__brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .brand__name,
+    .nav-link-item__label {
+        display: none;
+    }
+
+    .nav-section__title {
+        /* Mantém a separação visual entre grupos sem ocupar espaço com texto */
+        height: 1px;
+        margin: 0 var(--gf-space-2) var(--gf-space-2);
+        padding: 0;
+        overflow: hidden;
+        background: var(--gf-border);
+        color: transparent;
+        font-size: 0;
+    }
+
+    .app-sidebar__nav {
+        padding-left: var(--gf-space-2);
+        padding-right: var(--gf-space-2);
+    }
+
+    .nav-link-item.is-active::before {
+        left: calc(-1 * var(--gf-space-2));
+    }
+
+    .nav-link-item {
+        justify-content: center;
+        padding: var(--gf-space-3) 0;
+    }
+}
+
+/* Desktop: menu expandido */
+@media (min-width: 992px) {
+    .app-sidebar {
+        width: var(--gf-sidebar-width);
+    }
+
+    .app-main {
+        margin-left: var(--gf-sidebar-width);
+    }
+
+    .app-content {
+        padding-top: var(--gf-space-6);
+        padding-bottom: var(--gf-space-6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,142 @@
+/* ==========================================================================
+   theme.css — Identidade visual (tokens de design)
+   --------------------------------------------------------------------------
+   Toda cor da aplicação vem destas variáveis. Os componentes NUNCA usam
+   cores fixas: assim, trocar o tema é apenas trocar o atributo
+   data-bs-theme="light|dark" no <html> (mecanismo nativo do Bootstrap 5.3).
+
+   Prefixo --gf-* = variáveis do Gerenciador Financeiro.
+   As variáveis --bs-* sobrescrevem o Bootstrap para que seus componentes
+   sigam a mesma identidade.
+   ========================================================================== */
+
+/* ---------- Tokens independentes de tema ---------- */
+:root {
+    /* Tipografia: pilha de fontes do sistema (sem download externo) */
+    --gf-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --gf-font-size-xs: 0.75rem;
+    --gf-font-size-sm: 0.875rem;
+    --gf-font-size-md: 1rem;
+    --gf-font-size-lg: 1.25rem;
+    --gf-font-size-xl: 1.75rem;
+
+    /* Espaçamento (escala de 4px) */
+    --gf-space-1: 0.25rem;
+    --gf-space-2: 0.5rem;
+    --gf-space-3: 0.75rem;
+    --gf-space-4: 1rem;
+    --gf-space-5: 1.5rem;
+    --gf-space-6: 2rem;
+
+    /* Raios e transições */
+    --gf-radius-sm: 0.5rem;
+    --gf-radius-md: 0.75rem;
+    --gf-radius-lg: 1rem;
+    --gf-transition: 160ms ease;
+
+    /* Dimensões do layout */
+    --gf-sidebar-width: 260px;
+    --gf-sidebar-width-compact: 76px;
+    --gf-header-height: 64px;
+}
+
+/* ---------- Tema claro ---------- */
+:root,
+[data-bs-theme="light"] {
+    --gf-bg: #f3f6f5;
+    --gf-surface: #ffffff;
+    --gf-surface-muted: #f7f9f8;
+    --gf-border: #e2e8e5;
+    --gf-text: #13201b;
+    --gf-text-muted: #5f6f68;
+
+    /* Verde esmeralda — tom 700 para garantir contraste AA com texto branco */
+    --gf-primary: #047857;
+    --gf-primary-rgb: 4, 120, 87;
+    --gf-primary-hover: #065f46;
+    --gf-primary-contrast: #ffffff;
+    --gf-primary-soft: rgba(16, 185, 129, 0.12);
+    --gf-accent: #10b981;
+
+    /* Cores semânticas (reservadas para receitas, despesas e alertas) */
+    --gf-income: #047857;
+    --gf-expense: #c62828;
+    --gf-warning: #b45309;
+    --gf-info: #0369a1;
+
+    --gf-sidebar-bg: #ffffff;
+    --gf-sidebar-link: #4b5b54;
+    --gf-sidebar-link-hover-bg: #f1f5f3;
+
+    --gf-shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.06);
+    --gf-shadow-md: 0 4px 16px rgba(16, 24, 20, 0.08);
+}
+
+/* ---------- Tema escuro ---------- */
+[data-bs-theme="dark"] {
+    --gf-bg: #0b1311;
+    --gf-surface: #111c19;
+    --gf-surface-muted: #15231f;
+    --gf-border: #22332e;
+    --gf-text: #e3ece8;
+    --gf-text-muted: #93a59e;
+
+    /* Esmeralda clara sobre fundo escuro; texto do botão escuro para contraste */
+    --gf-primary: #34d399;
+    --gf-primary-rgb: 52, 211, 153;
+    --gf-primary-hover: #6ee7b7;
+    --gf-primary-contrast: #052e22;
+    --gf-primary-soft: rgba(52, 211, 153, 0.14);
+    --gf-accent: #34d399;
+
+    --gf-income: #34d399;
+    --gf-expense: #f87171;
+    --gf-warning: #fbbf24;
+    --gf-info: #7dd3fc;
+
+    --gf-sidebar-bg: #0e1815;
+    --gf-sidebar-link: #a7b8b1;
+    --gf-sidebar-link-hover-bg: #172622;
+
+    --gf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --gf-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Integração com o Bootstrap (ambos os temas) ---------- */
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+    --bs-body-font-family: var(--gf-font-sans);
+    --bs-body-bg: var(--gf-bg);
+    --bs-body-color: var(--gf-text);
+    --bs-emphasis-color: var(--gf-text);
+    --bs-secondary-color: var(--gf-text-muted);
+    --bs-tertiary-bg: var(--gf-surface-muted);
+    --bs-border-color: var(--gf-border);
+    --bs-border-radius: var(--gf-radius-sm);
+
+    --bs-primary: var(--gf-primary);
+    --bs-primary-rgb: var(--gf-primary-rgb);
+    --bs-link-color: var(--gf-primary);
+    --bs-link-color-rgb: var(--gf-primary-rgb);
+    --bs-link-hover-color: var(--gf-primary-hover);
+
+    --bs-focus-ring-color: rgba(var(--gf-primary-rgb), 0.35);
+    --bs-offcanvas-bg: var(--gf-sidebar-bg);
+}
+
+/* Botão primário do Bootstrap usando a cor da marca */
+.btn-primary {
+    --bs-btn-bg: var(--gf-primary);
+    --bs-btn-border-color: var(--gf-primary);
+    --bs-btn-color: var(--gf-primary-contrast);
+    --bs-btn-hover-bg: var(--gf-primary-hover);
+    --bs-btn-hover-border-color: var(--gf-primary-hover);
+    --bs-btn-hover-color: var(--gf-primary-contrast);
+    --bs-btn-active-bg: var(--gf-primary-hover);
+    --bs-btn-active-border-color: var(--gf-primary-hover);
+    --bs-btn-active-color: var(--gf-primary-contrast);
+    --bs-btn-disabled-bg: var(--gf-primary);
+    --bs-btn-disabled-border-color: var(--gf-primary);
+    --bs-btn-disabled-color: var(--gf-primary-contrast);
+}
