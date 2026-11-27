@@ -9,6 +9,9 @@ Plataforma web de gerenciamento financeiro pessoal.
 
 - HTML5, CSS3 e JavaScript (módulos ES, sem etapa de build)
 - Bootstrap 5.3.3 e Bootstrap Icons 1.11.3 (via CDN, com verificação SRI)
+- Chart.js 4.6.2 (via CDN, com verificação SRI) — gráficos do Dashboard
+
+> O Dashboard usa **dados fictícios** (`services/mock/`) até o Back-end existir.
 
 ## Como executar localmente
 
@@ -41,13 +44,20 @@ public/                         ← única pasta que será exposta pelo servidor
         ├── config/
         │   └── navigation.js   ← fonte única dos módulos (menu, rotas, títulos)
         ├── core/
-        │   ├── router.js       ← navegação por hash (#/modulo)
+        │   ├── router.js       ← navegação por hash (#/modulo) e ciclo de vida das views
         │   ├── sidebar.js      ← renderização e estado do menu
-        │   └── theme.js        ← alternância e persistência do tema
+        │   ├── theme.js        ← alternância e persistência do tema
+        │   ├── period.js       ← cálculos de mês (primeiro/último dia, deslocamento)
+        │   └── format.js       ← formatação pt-BR para exibição (moeda, datas, %)
         ├── components/
-        │   └── ui.js           ← componentes HTML reutilizáveis
+        │   ├── ui.js           ← componentes HTML reutilizáveis
+        │   └── charts.js       ← gráficos (Chart.js) integrados ao tema
+        ├── services/
+        │   ├── dashboard-service.js    ← dados do Dashboard (contrato da API)
+        │   └── mock/
+        │       └── dashboard-mock.js   ← dados FICTÍCIOS (remover quando a API existir)
         └── views/
-            ├── dashboard.js            ← Dashboard (demonstrativo)
+            ├── dashboard.js            ← Dashboard
             ├── module-placeholder.js   ← tela genérica dos módulos em preparação
             └── not-found.js            ← rota inexistente
 ```
@@ -58,3 +68,7 @@ public/                         ← única pasta que será exposta pelo servidor
 - **Novo módulo:** registre em `config/navigation.js`; ao ganhar tela própria, crie a view em
   `views/` e registre-a em `VIEWS` de `core/router.js`.
 - **Segurança:** todo texto inserido em HTML passa por `escapeHtml()` (`components/ui.js`).
+- **Dinheiro:** a API envia valores como texto decimal (`"1234.56"`). O Front-end apenas
+  formata para exibição (`core/format.js`) e **nunca** faz cálculos financeiros.
+- **Views com interação:** além de `render()`, podem exportar `mount()`, que devolve uma
+  função de limpeza executada pelo roteador ao sair da página.

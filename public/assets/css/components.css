@@ -232,11 +232,240 @@
     font-size: 1.1rem;
 }
 
-.badge-demo {
-    padding: 0.25em 0.6em;
-    border-radius: 999px;
-    background: var(--gf-primary-soft);
-    color: var(--gf-primary);
+/* Variação de destaque: usada para avisar que os valores são fictícios */
+.demo-notice--warning {
+    border: 1px solid color-mix(in srgb, var(--gf-warning) 45%, transparent);
+    background: color-mix(in srgb, var(--gf-warning) 10%, var(--gf-surface));
+    color: var(--gf-text);
+    font-weight: 500;
+}
+
+.demo-notice--warning .bi {
+    color: var(--gf-warning);
+}
+
+.empty-state__action {
+    margin-top: var(--gf-space-3);
+}
+
+/* ---------- Complementos do cartão ---------- */
+.gf-card__subtitle {
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-sm);
+    white-space: nowrap;
+}
+
+.gf-card__link {
+    font-size: var(--gf-font-size-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gf-card__link:hover {
+    text-decoration: underline;
+}
+
+/* Cor do valor conforme o significado (ex.: resultado positivo/negativo) */
+.stat-card__value--positive { color: var(--gf-income); }
+.stat-card__value--negative { color: var(--gf-expense); }
+
+/* ---------- Indicador de variação ---------- */
+.trend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem;
     font-size: var(--gf-font-size-xs);
     font-weight: 600;
 }
+
+.trend .bi {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.trend--good    { color: var(--gf-income); }
+.trend--bad     { color: var(--gf-expense); }
+.trend--neutral { color: var(--gf-text-muted); font-weight: 500; }
+
+/* ---------- Skeleton (carregamento) ---------- */
+.skeleton {
+    display: block;
+    max-width: 100%;
+    border-radius: var(--gf-radius-sm);
+    background: linear-gradient(90deg,
+        var(--gf-surface-muted) 25%,
+        var(--gf-border) 50%,
+        var(--gf-surface-muted) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
+}
+
+/* ---------- Seletor de período ---------- */
+.period-selector {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-2);
+}
+
+.period-selector__label {
+    min-width: 11rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.period-selector .btn-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+}
+
+@media (max-width: 575.98px) {
+    .page-header__actions,
+    .period-selector {
+        width: 100%;
+    }
+
+    .period-selector__label {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+/* ---------- Gráficos ---------- */
+.chart-area {
+    position: relative;
+    height: 280px;
+}
+
+.chart-container--compact .chart-area {
+    height: 200px;
+}
+
+/* Gráfico principal mais alto quando divide a linha com o cartão de categorias
+   (≥ 1200px), evitando espaço vazio no cartão. O Chart.js exige altura definida
+   no contêiner; por isso a altura é fixa, e não calculada pelo flexbox. */
+@media (min-width: 1200px) {
+    .chart-container--tall .chart-area {
+        height: 380px;
+    }
+}
+
+.chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gf-space-2);
+    margin: var(--gf-space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-2);
+    font-size: var(--gf-font-size-sm);
+}
+
+.chart-legend__swatch {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.chart-legend__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chart-legend__value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Lista de movimentações ---------- */
+.transaction-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.transaction {
+    display: flex;
+    align-items: center;
+    gap: var(--gf-space-3);
+    padding: var(--gf-space-3) 0;
+    border-bottom: 1px solid var(--gf-border);
+}
+
+.transaction:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.transaction:first-child {
+    padding-top: 0;
+}
+
+.transaction__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+.transaction__icon--income {
+    background: color-mix(in srgb, var(--gf-income) 12%, transparent);
+    color: var(--gf-income);
+}
+
+.transaction__icon--expense {
+    background: color-mix(in srgb, var(--gf-expense) 12%, transparent);
+    color: var(--gf-expense);
+}
+
+.transaction__main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.transaction__description {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transaction__meta {
+    color: var(--gf-text-muted);
+    font-size: var(--gf-font-size-xs);
+}
+
+.transaction__amount {
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.transaction__amount--income  { color: var(--gf-income); }
+.transaction__amount--expense { color: var(--gf-expense); }

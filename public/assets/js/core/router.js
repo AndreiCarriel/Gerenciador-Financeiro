@@ -5,9 +5,11 @@
  * Motivo da escolha: funciona em qualquer servidor estático, sem exigir
  * regras de reescrita de URL no Apache (nenhuma configuração de ambiente).
  *
- * Cada view é um módulo com a função render({ module }) que devolve HTML
- * (ou uma Promise de HTML). O suporte a Promise já prepara as views para
- * buscar dados da API REST no futuro.
+ * Contrato de uma view (módulo em views/):
+ *   render({ module })            obrigatório: devolve o HTML (ou Promise de HTML)
+ *   mount({ container, module })  opcional: chamado após inserir o HTML, para ligar
+ *                                 eventos e carregar dados; pode devolver uma
+ *                                 função de limpeza, executada ao sair da página
  */
 import { NAV_ITEMS, DEFAULT_PATH } from '../config/navigation.js';
 import * as dashboardView from '../views/dashboard.js';
@@ -42,6 +44,17 @@ function findModule(path) {
 export function startRouter({ container, onRouteChange }) {
     let renderSequence = 0;
     let isFirstRender = true;
+    let cleanupCurrentView = null;
+
+    /** Executa a limpeza da view anterior (gráficos, eventos etc.). */
+    function cleanupView() {
+        try {
+            cleanupCurrentView?.();
+        } catch (error) {
+            console.error('Erro ao finalizar a página anterior:', error);
+        }
+        cleanupCurrentView = null;
+    }
 
     async function handleRoute() {
         const path = currentPath();
@@ -57,8 +70,10 @@ export function startRouter({ container, onRouteChange }) {
         const sequence = ++renderSequence;
 
         let html;
+        let rendered = false;
         try {
             html = await view.render({ module });
+            rendered = true;
         } catch (error) {
             console.error('Erro ao renderizar a página:', error);
             html = card({
@@ -73,8 +88,18 @@ export function startRouter({ container, onRouteChange }) {
         // Ignora renderizações antigas caso o usuário tenha navegado de novo.
         if (sequence !== renderSequence) return;
 
+        cleanupView();
         container.innerHTML = html;
         onRouteChange(module);
+
+        if (rendered && typeof view.mount === 'function') {
+            try {
+                const cleanup = view.mount({ container, module });
+                cleanupCurrentView = typeof cleanup === 'function' ? cleanup : null;
+            } catch (error) {
+                console.error('Erro ao iniciar a página:', error);
+            }
+        }
 
         if (!isFirstRender) {
             // Leva o foco ao conteúdo (acessibilidade) e volta ao topo.
